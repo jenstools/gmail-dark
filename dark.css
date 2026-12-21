@@ -1,0 +1,31 @@
+/* Gmail Dark.
+   content.js marks every surface that is still light with [data-gmail-dark].
+   A marked surface is turned over: light becomes dark, dark text becomes light,
+   and colours keep their hue. Pictures inside are turned back so they look as sent.
+
+   invert(0.9) maps white to #1a1a1a, not to pure black. Its exact reverse is
+   invert(1) contrast(1.25), which is what pictures get. */
+@media screen {
+  [data-gmail-dark] {
+    filter: invert(0.9) hue-rotate(180deg) !important;
+  }
+
+  /* A marked surface inside a marked surface must not be turned twice. */
+  [data-gmail-dark] [data-gmail-dark] {
+    filter: none !important;
+  }
+
+  /* Photos, logos, avatars and videos: back to their real colours.
+     Small toolbar icons are left turned over, so dark icons become light. */
+  [data-gmail-dark] :is(img, video):not([data-gmail-dark-icon]) {
+    filter: hue-rotate(180deg) invert(1) contrast(1.25) !important;
+  }
+
+  /* An email that was designed dark stays the way it was sent. */
+  [data-gmail-dark] [data-gmail-dark-keep] {
+    filter: hue-rotate(180deg) invert(1) contrast(1.25) !important;
+  }
+  [data-gmail-dark] [data-gmail-dark-keep] :is(img, video) {
+    filter: none !important;
+  }
+}

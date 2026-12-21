@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- A stand-in for Gmail. ?theme=dark: Gmail's dark theme, where the open email
+     and the compose window stay white. ?theme=light: Gmail's default theme.
+     Add &off to see the page without Gmail Dark. -->
+<meta charset="utf-8">
+<title>Gmail Dark mock</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 14px/1.5 system-ui, sans-serif; }
+  .app { display: grid; grid-template: 56px 1fr / 220px 1fr; height: 100%; }
+  .top { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+  .search { flex: 1; max-width: 520px; padding: 8px 14px; border-radius: 20px; }
+  .side { padding: 12px; }
+  .side div { padding: 6px 12px; border-radius: 16px; }
+  .pane { margin: 0 12px 12px 0; border-radius: 16px; overflow: auto; padding: 20px 28px; }
+  .subject { font-size: 22px; margin: 0 0 12px; }
+  .from { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; }
+  .icon { width: 20px; height: 20px; }
+  .msg { border-top: 1px solid #ddd; padding: 16px 0; }
+  .compose { position: fixed; right: 24px; bottom: 0; width: 300px; height: 150px; background: #fff;
+             color: #222; border-radius: 8px 8px 0 0; box-shadow: 0 2px 12px #0006; padding: 12px; }
+
+  .dark .top, .dark .side, .dark.app { background: #111; color: #e3e3e3; }
+  .dark .search { background: #2b2b2b; color: #e3e3e3; }
+  .dark .side .sel { background: #37393b; }
+  .dark .pane { background: #fff; color: #202124; }
+
+  .light.app { background: #f6f8fc; color: #202124; }
+  .light .search { background: #eaf1fb; }
+  .light .side .sel { background: #d3e3fd; }
+  .light .pane { background: #fff; }
+</style>
+<link rel="stylesheet" href="../dark.css">
+<div class="app" id="app">
+  <div class="top"><b>Gmail</b><div class="search">Search mail</div></div>
+  <div class="side"><div class="sel">Inbox</div><div>Starred</div><div>Sent</div></div>
+  <div class="pane" id="pane">
+    <h2 class="subject">Quarterly numbers</h2>
+    <div class="from">
+      <img class="avatar" id="avatar" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23e8710a'/%3E%3C/svg%3E">
+      <b>Ada Example</b>
+      <img class="icon" id="icon" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23444'/%3E%3C/svg%3E">
+    </div>
+    <div class="msg">
+      <div class="a3s" id="plain">
+        <p>Hi, here are the numbers. <a href="#">Open the sheet</a>.</p>
+        <table width="100%" bgcolor="#ffffff"><tr><td style="padding:12px;color:#333">
+          A white newsletter block with dark text.
+          <img id="photo" alt="" width="120" height="60" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Crect width='120' height='60' fill='%231a73e8'/%3E%3C/svg%3E">
+        </td></tr></table>
+      </div>
+    </div>
+    <div class="msg">
+      <div class="a3s" id="designed-dark">
+        <table width="100%" bgcolor="#101418"><tr><td style="padding:24px;color:#f1f1f1;height:120px">
+          An email that was designed dark. It should stay as sent.
+        </td></tr></table>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="compose" id="compose">New message<br><br>Type here…</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('app').classList.add(q.get('theme') === 'light' ? 'light' : 'dark');
+  if (!q.has('off')) {
+    const s = document.createElement('script');
+    s.src = '../content.js';
+    document.head.append(s);
+  }
+</script>
