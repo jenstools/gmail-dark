@@ -11,6 +11,7 @@
   const MARK = 'data-gmail-dark';
   const KEEP = 'data-gmail-dark-keep';
   const ICON = 'data-gmail-dark-icon';
+  const ON = 'data-gmail-dark-on'; // on <html> while dark mode is on
   const EMAIL_BODY = '.a3s'; // the one Gmail class that has not changed in years
 
   const LIGHT = 0.6; // a surface brighter than this is light
@@ -88,6 +89,7 @@
     const w = innerWidth;
     const h = innerHeight;
     if (w < 50 || h < 50) return;
+    root().setAttribute(ON, '');
     const step = Math.max(32, Math.round(Math.min(w, h) / 16));
 
     const found = new Set();
@@ -167,7 +169,7 @@
   }
 
   function clear() {
-    for (const attr of [MARK, KEEP, ICON]) {
+    for (const attr of [MARK, KEEP, ICON, ON]) {
       for (const el of document.querySelectorAll(`[${attr}]`)) el.removeAttribute(attr);
     }
   }

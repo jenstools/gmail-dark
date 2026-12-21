@@ -23,7 +23,8 @@ Gmail's own dark theme darkens the sidebar and the inbox list, then shows the em
 
 ## What it does
 
-- **Darkens the open email.** White becomes dark grey, dark text becomes light, links and colours keep their hue.
+- **Darkens the open email.** White becomes the grey of Gmail's own dark inbox list, dark text becomes light, links and colours keep their hue.
+- **Dims the scrollbars**, which Gmail's dark theme leaves as light grey bars.
 - **Darkens the compose window**, reply boxes, menus and any other part that is still light.
 - **Leaves pictures alone.** Photos, logos, avatars and videos keep their real colours.
 - **Leaves dark emails alone.** A newsletter that was designed dark stays the way it was sent.
@@ -64,7 +65,7 @@ Pictures inside a turned surface get the exact reverse filter, so they come out 
 
 ## Limits
 
-- **Tested on a stand-in page, not yet on a live inbox.** The check below runs against `test/mock.html`. Gmail itself may need tuning.
+- **Seen working on one live inbox** (Gmail's dark theme, reading pane on the right). The automatic check below runs against `test/mock.html`; the compose window, the light theme and the scrollbar dimming have only been checked there.
 - A dark logo with a see-through background, made for a white page, is hard to see on a dark one.
 - Background pictures set in an email's CSS are turned over with the email.
 - Chat and Meet panels run in their own frames and are not looked into.

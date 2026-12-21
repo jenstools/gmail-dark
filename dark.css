@@ -3,11 +3,12 @@
    A marked surface is turned over: light becomes dark, dark text becomes light,
    and colours keep their hue. Pictures inside are turned back so they look as sent.
 
-   invert(0.9) maps white to #1a1a1a, not to pure black. Its exact reverse is
-   invert(1) contrast(1.25), which is what pictures get. */
+   invert(0.92) maps white to #141414, the grey of Gmail's own dark inbox list,
+   and black text to #ebebeb. Its exact reverse is invert(1) contrast(1.1905),
+   which is what pictures get. */
 @media screen {
   [data-gmail-dark] {
-    filter: invert(0.9) hue-rotate(180deg) !important;
+    filter: invert(0.92) hue-rotate(180deg) !important;
   }
 
   /* A marked surface inside a marked surface must not be turned twice. */
@@ -18,14 +19,25 @@
   /* Photos, logos, avatars and videos: back to their real colours.
      Small toolbar icons are left turned over, so dark icons become light. */
   [data-gmail-dark] :is(img, video):not([data-gmail-dark-icon]) {
-    filter: hue-rotate(180deg) invert(1) contrast(1.25) !important;
+    filter: hue-rotate(180deg) invert(1) contrast(1.1905) !important;
   }
 
   /* An email that was designed dark stays the way it was sent. */
   [data-gmail-dark] [data-gmail-dark-keep] {
-    filter: hue-rotate(180deg) invert(1) contrast(1.25) !important;
+    filter: hue-rotate(180deg) invert(1) contrast(1.1905) !important;
   }
   [data-gmail-dark] [data-gmail-dark-keep] :is(img, video) {
     filter: none !important;
+  }
+
+  /* Gmail's scrollbar handles are light grey bars on the dark page. Dimmed here;
+     inside a turned surface the colour is given turned, so it comes out the same. */
+  html[data-gmail-dark-on] ::-webkit-scrollbar-thumb {
+    background-color: #4d4d4d !important;
+  }
+  html[data-gmail-dark-on] [data-gmail-dark]::-webkit-scrollbar-thumb,
+  html[data-gmail-dark-on] [data-gmail-dark] ::-webkit-scrollbar-thumb,
+  html[data-gmail-dark-on][data-gmail-dark] ::-webkit-scrollbar-thumb {
+    background-color: #bcbcbc !important;
   }
 }
