@@ -65,19 +65,67 @@
     return !(/dark/.test(scheme) && !/light/.test(scheme));
   }
 
-  // The surface painted at a point: an element, 'dark', or null if it can't be told.
+  const WHITE = { r: 255, g: 255, b: 255, a: 1 };
+  const NIGHT = { r: 18, g: 18, b: 18, a: 1 };
+  const GREY = { r: 128, g: 128, b: 128, a: 1 };
+
+  function coversWindow(el) {
+    const r = el.getBoundingClientRect();
+    return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9;
+  }
+
+  // What is painted at a point: a light element, 'dark', 'covered' (a dimming
+  // layer over the whole window, as behind a dialog), or null if it can't be told.
+  //
+  // Gmail's themes are a picture with see-through panels over it, so one
+  // element's colour says little. The layers at the point are collected from
+  // the top down to the first solid one, then laid over each other.
   function surfaceAt(x, y) {
+    const tints = [];
+    let base = null; // { el, c } for a solid colour, { picture: true } for a picture
     for (const el of document.elementsFromPoint(x, y)) {
       if (MEDIA.has(el.tagName)) return null;
       if (el instanceof SVGElement) continue;
-      const p = paint(el);
-      if (p.kind === 'clear') continue;
-      if (p.kind === 'unknown') return null;
-      // A dark block inside an email is the email's design, not Gmail's theme.
-      if (p.kind === 'dark') return el.closest(EMAIL_BODY) ? null : 'dark';
-      return el === document.body ? root() : el;
+      const cs = getComputedStyle(el);
+      if (cs.backgroundImage !== 'none') {
+        // A small box with a picture is an icon; what counts is behind it.
+        const r = el.getBoundingClientRect();
+        if (r.width <= 48 && r.height <= 48) continue;
+        base = { picture: true };
+        break;
+      }
+      const c = parse(cs.backgroundColor);
+      if (!c) return null;
+      if (c.a < 0.1) continue;
+      if (c.a < 0.9) {
+        if (c.a >= 0.25 && luminance(c) <= LIGHT && coversWindow(el)) return 'covered';
+        tints.push(c);
+        continue;
+      }
+      base = { el: el === document.body ? root() : el, c };
+      break;
     }
-    return canvasIsLight() ? root() : 'dark';
+    if (!base) base = canvasIsLight() ? { el: root(), c: WHITE } : { c: NIGHT };
+
+    if (base.picture) {
+      // A picture's colour is not known. Enough tint over it settles it anyway.
+      const through = tints.reduce((t, c) => t * (1 - c.a), 1);
+      if (through > 0.5) return null;
+    }
+    let color = base.picture ? GREY : base.c;
+    for (let i = tints.length - 1; i >= 0; i--) {
+      const t = tints[i];
+      color = {
+        r: t.r * t.a + color.r * (1 - t.a),
+        g: t.g * t.a + color.g * (1 - t.a),
+        b: t.b * t.a + color.b * (1 - t.a),
+      };
+    }
+    if (luminance(color) <= LIGHT) {
+      // A dark block inside an email is the email's design, not Gmail's theme.
+      return base.el && base.el.closest(EMAIL_BODY) ? null : 'dark';
+    }
+    return base.el || null;
   }
 
   // ---- marking -----------------------------------------------------------
@@ -96,11 +144,13 @@
     let total = 0;
     let light = 0;
     let dark = 0;
+    let covered = 0;
     for (let y = step / 2; y < h; y += step) {
       for (let x = step / 2; x < w; x += step) {
         total++;
         const s = surfaceAt(x, y);
         if (s === 'dark') dark++;
+        else if (s === 'covered') covered++;
         else if (s) {
           light++;
           found.add(s);
@@ -108,11 +158,12 @@
       }
     }
 
-    // The page as a whole. Left as it is while something covers it (a picture
-    // viewer, a dimmed dialog), because then most points can't be told.
-    const known = light + dark;
-    if (known >= total * 0.7) {
-      const pageIsLight = dark <= total * 0.04;
+    // The page as a whole is turned only when it is plainly light: Gmail's
+    // default theme, an email in its own window, the white loading page. With
+    // a dark theme only the parts are. While a dialog dims the window, the
+    // page stays as it was.
+    if (covered < total * 0.3) {
+      const pageIsLight = light >= total * 0.7 && dark <= total * 0.04;
       root().toggleAttribute(MARK, pageIsLight);
     }
 

@@ -24,7 +24,9 @@
   .compose { position: fixed; right: 24px; bottom: 0; width: 300px; height: 150px; background: #fff;
              color: #222; border-radius: 8px 8px 0 0; box-shadow: 0 2px 12px #0006; padding: 12px; }
 
-  .dark .top, .dark .side, .dark.app { background: #111; color: #e3e3e3; }
+  /* Like Gmail: the theme is a picture, and the panels over it are see-through. */
+  .dark.app { background: linear-gradient(#1b1b1b, #262626); color: #e3e3e3; }
+  .dark .top, .dark .side { background: rgba(17, 17, 17, 0.8); color: #e3e3e3; }
   .dark .search { background: #2b2b2b; color: #e3e3e3; }
   .dark .side .sel { background: #37393b; }
   .dark .pane { background: #fff; color: #202124; }
@@ -66,7 +68,10 @@
 <div class="compose" id="compose">New message<br><br>Type here…</div>
 <script>
   const q = new URLSearchParams(location.search);
-  document.getElementById('app').classList.add(q.get('theme') === 'light' ? 'light' : 'dark');
+  // Gmail shows a white loading page first; the theme arrives a moment later.
+  setTimeout(() => {
+    document.getElementById('app').classList.add(q.get('theme') === 'light' ? 'light' : 'dark');
+  }, 600);
   if (!q.has('off')) {
     const s = document.createElement('script');
     s.src = '../content.js';
